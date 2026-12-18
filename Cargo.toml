@@ -18,6 +18,7 @@ required-features = ["cli"]
 
 [dependencies]
 rpassword = { version = "7", optional = true }
+keyring = { version = "4.2", default-features = false, features = ["v1"], optional = true }
 zeroize = "1"
 log = "0.4"
 reqwest = { version = "0.11", default-features = false, features = ["json", "cookies"] }
@@ -42,6 +43,9 @@ tokio = { version = "1", features = ["full"] }
 [features]
 default = ["tls-rustls", "mf289f", "g5ts"]
 cli = ["dep:rpassword", "dep:clap", "tokio/macros", "tokio/rt-multi-thread", "tokio/io-std", "mf289f", "g5ts"]
+
+# Optional native credential storage for the CLI
+keyring = ["cli", "dep:keyring"]
 
 # Router model support
 mf289f = []

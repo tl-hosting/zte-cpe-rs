@@ -7,6 +7,10 @@ use super::args::Cli;
 
 impl Cli {
     pub fn read_password(&mut self) -> Result<Zeroizing<String>> {
+        #[cfg(feature = "keyring")]
+        if self.keyring {
+            return super::keyring_store::read(self);
+        }
         if let Some(password) = self.password.take() {
             eprintln!("warning: --password is deprecated, use --password-stdin or --password-env");
             return Ok(Zeroizing::new(password));
@@ -45,7 +49,7 @@ fn read_line(mut input: impl BufRead) -> Result<Zeroizing<String>> {
     validate(password)
 }
 
-fn validate(password: Zeroizing<String>) -> Result<Zeroizing<String>> {
+pub(super) fn validate(password: Zeroizing<String>) -> Result<Zeroizing<String>> {
     ensure!(
         !password.is_empty() && !password.contains(['\0', '\r', '\n']),
         "empty or invalid password"

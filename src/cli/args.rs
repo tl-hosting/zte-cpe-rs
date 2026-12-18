@@ -48,12 +48,22 @@ pub struct Cli {
     /// Read the password from the named environment variable.
     #[arg(long, group = "credentials", value_name = "NAME")]
     pub password_env: Option<String>,
+    /// Read the password from the operating system's credential store.
+    #[cfg(feature = "keyring")]
+    #[arg(long, group = "credentials")]
+    pub keyring: bool,
     #[command(subcommand)]
     pub command: Command,
 }
 
 #[derive(Subcommand, Debug, Clone, PartialEq, Eq)]
 pub enum Command {
+    /// Store or replace this router's password in the OS credential store.
+    #[cfg(feature = "keyring")]
+    KeyringStore,
+    /// Remove this router's password from the OS credential store.
+    #[cfg(feature = "keyring")]
+    KeyringDelete,
     /// Show router status
     Status {
         #[arg(long)]

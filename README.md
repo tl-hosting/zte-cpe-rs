@@ -104,6 +104,46 @@ zte-cpe-rs --model g5ts --url https://192.168.0.1 shell "cat /proc/version"
 zte-cpe-rs --model g5ts --url https://192.168.0.1 shell
 ```
 
+### Optional native keyring
+
+Build the CLI with the `keyring` Cargo feature to use the operating system's
+credential store. The feature enables the CLI and adds the optional
+[keyring](https://crates.io/crates/keyring) dependency. It uses Secret Service
+on Linux, Keychain on macOS and Credential Manager on Windows. The standard
+build remains available without the dependency. The locked Linux keyring
+configuration requires Rust 1.89 or newer.
+
+```sh
+cargo install zte-cpe-rs --features keyring --locked
+```
+
+Store the router password using the hidden terminal prompt, then use
+`--keyring` for subsequent router commands:
+
+```sh
+zte-cpe-rs --model g5ts --url https://192.168.0.1 keyring-store
+zte-cpe-rs --model g5ts --url https://192.168.0.1 --keyring status
+```
+
+`keyring-store` also accepts `--password-stdin` and `--password-env NAME`.
+It creates or replaces the entry for that router. Use `keyring-delete` with
+the same model and URL to remove it. Both management commands operate locally,
+without authenticating to the router.
+
+Each entry uses service `zte-cpe-rs` and an account name derived from its
+model and normalized base URL (including the scheme, host, port and path).
+For example, the account for the commands above is
+`g5ts:https://192.168.0.1/`. The G5TS requires HTTPS when using the keyring.
+Entries created by other tools with different service/account attributes must
+be provisioned using `keyring-store` before they can be used here.
+
+The keyring must be accessible to the process, for example through an unlocked
+desktop session on Linux. Missing or inaccessible credentials produce an
+error before router authentication. `--keyring` is mutually exclusive with
+the other password options. The program does not print stored passwords.
+The keyring protects local storage. Use appropriate TLS verification for the
+router connection.
+
 `shell` runs a command as root over the LAN, or opens an interactive root shell when no command is given. The first call installs a transport in the firewall include that serves `/bin/sh` on TCP 31337.
 
 ```sh

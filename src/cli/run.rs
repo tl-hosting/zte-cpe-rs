@@ -5,6 +5,13 @@ use crate::cli::client::Client;
 use crate::cli::output::{ok, print_json};
 
 pub async fn run(mut cli: Cli) -> Result<()> {
+    #[cfg(feature = "keyring")]
+    match cli.command {
+        Command::KeyringStore => return super::keyring_store::store(&mut cli),
+        Command::KeyringDelete => return super::keyring_store::delete(&cli),
+        _ => {}
+    }
+
     let mut client = Client::new(cli.model, &cli.url)?;
 
     let password = cli.read_password()?;
@@ -26,6 +33,10 @@ pub async fn run(mut cli: Cli) -> Result<()> {
 
 async fn execute(client: &mut Client, command: Command) -> Result<()> {
     match command {
+        #[cfg(feature = "keyring")]
+        Command::KeyringStore | Command::KeyringDelete => {
+            unreachable!("keyring commands are handled before router login")
+        }
         Command::Status { pretty } => print_json(&client.router().get_status().await?, pretty),
         Command::Version => {
             let (primary, secondary) = client.router().get_version().await?;
